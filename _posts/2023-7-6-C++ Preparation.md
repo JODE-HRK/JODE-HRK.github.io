@@ -20,7 +20,8 @@ tags:
   ```bash
   sudo apt install g++
   sudo apt install build-essential
-  
+  sudo apt-get install libssl-dev
+  sudo apt install libprotoc-dev
   gcc -v to check version
   ```
 
