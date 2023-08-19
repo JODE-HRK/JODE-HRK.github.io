@@ -38,6 +38,13 @@ In on word, the SPPEAR need to satisfy the 5 requirements.
 
 
 
+About the Security and Privacy Analysis, this paper experiment two aspects: 
+
+1. Secrecy, Strong Secrecy and Unlinkability
+2. Honest-but-curious System Entities
+
+
+
 Even though the SPPEAR is a such superior architecture, there are two leak holes.
 
 1. The architecture can not against the DDoS Attack. This system only leave the problem to the ISP. This is not enough to protect the system.
