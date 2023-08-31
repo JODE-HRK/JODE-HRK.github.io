@@ -5,7 +5,7 @@ tags:
   -	Meeting
 ---
 
-# 2023.8.31 Meeting Conclusion
+# Meeting Conclusion
 
 In this meeting, we generally talked about the future direction of the work.
 
