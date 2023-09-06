@@ -151,3 +151,35 @@ Nmap is a very important tool in penetration test. It can test the network ip an
 | -packet-trace  | nmap 192.168.1.1 -T4 -packet-trace            | Show all packets sent and received                           |
 | -iflist        | nmap -iflist                                  | Shows the host interfaces and routes                         |
 | -resume        | nmap -resume results.file                     | Resume a scan                                                |
+
+
+
+## Extra Tips
+
+### Helpful Nmap Output Examples
+
+| Command                                                      | Description                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| nmap -p80 -sV -oG --open 192.168.1.0/24 \| grep open         | Scan for web servers and grep to show which IPs are running web servers |
+| nmap -iR 10 -n -oX out.xml \| grep "Nmap" \| cut -d " " -f5 > live-hosts.txt | Generate a list of the IPs of live hosts                     |
+| nmap -iR 10 -n -oX out2.xml \| grep "Nmap" \| cut -d " " -f5 >> live-hosts.txt | Append IP to the list of live hosts                          |
+| ndiff scanl.xml scan2.xml                                    | Compare output from nmap using the ndif                      |
+| xsltproc nmap.xml -o nmap.html                               | Convert nmap xml files to html files                         |
+| grep " open " results.nmap \| sed -r ‘s/ +/ /g’ \| sort \| uniq -c \| sort -rn \| less | Reverse sorted list of how often ports turn up               |
+
+### **Miscellaneous Nmap Flags**
+
+| Switch | Example                      | Description          |
+| ------ | ---------------------------- | -------------------- |
+| -6     | nmap -6 2607:f0d0:1002:51::4 | Enable IPv6 scanning |
+| -h     | nmap -h                      | nmap help screen     |
+
+### **Other Useful Nmap Commands**
+
+| Command                                         | Description                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| nmap -iR 10 -PS22-25,80,113,1050,35000 -v -sn   | Discovery only on ports x, no port scan                      |
+| nmap 192.168.1.1-1/24 -PR -sn -vv               | Arp discovery only on local network, no port scan            |
+| nmap -iR 10 -sn -traceroute                     | Traceroute to random targets, no port scan                   |
+| nmap 192.168.1.1-50 -sL -dns-server 192.168.1.1 | Query the Internal DNS for hosts, list targets only          |
+| nmap 192.168.1.1 --packet-trace                 | Show the details of the packets that are sent and received during a scan and capture the traffic. |
