@@ -2,7 +2,7 @@
 title: Meeting Conclusion
 tags:
   - Conclusion
-  -	Meeting
+  - Meeting
 ---
 
 # Meeting Conclusion
