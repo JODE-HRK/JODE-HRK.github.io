@@ -1,12 +1,12 @@
 ---
-title: Hack Basic 1: Brute Force
+title: Hack Basis - Brute Force
 tags:
   - Tools
   - Hack
   - Penetration Test
 ---
 
-## Hack Basic 1: Brute Force
+## Hack Basis - Brute Force
 
 This technical is suitable for initial attempt and if you know target using weak credential.
 
