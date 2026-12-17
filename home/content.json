@@ -61,54 +61,14 @@
   "newsShown": 5,
   "publications": [
     {
-      "title": "Paper Title Three: A Descriptive Subtitle",
-      "authors": "Your Name, Coauthor A, Coauthor B, Advisor Name",
-      "venue": "Conference on Something (CONF)",
-      "year": 2027,
+      "title": "0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters",
+      "authors": "Li Duan*, Rongkuan He*, Yong Li & Bart Preneel ",
+      "venue": "European Symposium on Research in Computer Security",
+      "year": 2026,
       "type": "conference",
-      "note": "Oral",
-      "selected": true,
-      "links": {
-        "pdf": "#",
-        "arxiv": "#",
-        "code": "#"
-      },
-      "bibtex": "@inproceedings{name2027three,\n  title={Paper Title Three},\n  author={Name, Your and A, Coauthor and B, Coauthor and Name, Advisor},\n  booktitle={CONF},\n  year={2027}\n}"
-    },
-    {
-      "title": "Paper Title Two",
-      "authors": "Coauthor C*, Your Name*, Advisor Name",
-      "venue": "Journal of Something, vol. 12",
-      "year": 2026,
-      "type": "journal",
-      "selected": true,
-      "links": {
-        "pdf": "#",
-        "code": "#",
-        "slides": "#"
-      }
-    },
-    {
-      "title": "Paper Title One",
-      "authors": "Your Name, Advisor Name",
-      "venue": "Workshop on Something @ CONF",
-      "year": 2025,
-      "type": "workshop",
-      "note": "Best Paper Award",
-      "links": {
-        "pdf": "#",
-        "poster": "#"
-      }
-    },
-    {
-      "title": "A Preprint Under Review",
-      "authors": "Your Name, Coauthor D",
-      "venue": "arXiv preprint",
-      "year": 2026,
-      "type": "preprint",
-      "links": {
-        "arxiv": "#"
-      }
+      "links": {},
+      "bibtex": "@inproceedings{duan20260,\n  title={0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters},\n  author={Duan, Li and He, Rongkuan and Li, Yong and Preneel, Bart},\n  booktitle={European Symposium on Research in Computer Security},\n  pages={44--62},\n  year={2026},\n  organization={Springer}\n}",
+      "selected": true
     }
   ],
   "publicationsFootnote": "* denotes equal contribution.",
@@ -123,7 +83,7 @@
       },
       {
         "period": "2022 – 2024",
-        "title": "M.S. in Computer Science",
+        "title": "M.S. in Communication Systems",
         "place": "KTH Royal Institute of Technology"
       },
       {
