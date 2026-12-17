@@ -1,0 +1,437 @@
+/* Site admin: edits home/content.json and commits it to GitHub through the REST API. */
+{
+  "use strict";
+  const CONTENT = "home/content.json";
+  const $ = (id) => document.getElementById(id);
+  const h = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k === "class") e.className = v;
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+    return e;
+  };
+  const safe = (s) => { try { return s(); } catch (e) { return null; } };
+  const local = { get: (k) => safe(() => localStorage.getItem(k)), set: (k, v) => safe(() => localStorage.setItem(k, v)), del: (k) => safe(() => localStorage.removeItem(k)) };
+  const sess = { get: (k) => safe(() => sessionStorage.getItem(k)), set: (k, v) => safe(() => sessionStorage.setItem(k, v)), del: (k) => safe(() => sessionStorage.removeItem(k)) };
+
+  /* ---------- State ---------- */
+  const host = location.hostname;
+  const defRepo = /\.github\.io$/i.test(host) ? `${host.split(".")[0]}/${host}` : "JODE-HRK/JODE-HRK.github.io";
+  const cfg = { repo: local.get("admin-repo") || defRepo, branch: local.get("admin-branch") || "master", token: local.get("admin-token") || sess.get("admin-token") || "" };
+  let data = null, sha = null, saved = "", online = false, tab = "profile";
+  const draftKey = () => "admin-draft:" + cfg.repo;
+
+  /* ---------- GitHub API ---------- */
+  const b64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
+  const enc = (str) => b64(new TextEncoder().encode(str));
+  const dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+  async function gh(path, opts = {}) {
+    const r = await fetch(`https://api.github.com/repos/${cfg.repo}/${path}`, {
+      ...opts,
+      headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.token}`, "X-GitHub-Api-Version": "2022-11-28" }
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.message || r.statusText); e.status = r.status; throw e; }
+    return j;
+  }
+  async function loadRemote() {
+    const j = await gh(`contents/${encPath(CONTENT)}?ref=${encodeURIComponent(cfg.branch)}`);
+    sha = j.sha;
+    return JSON.parse(dec(j.content));
+  }
+  async function putFile(path, base64, message, fileSha) {
+    return gh(`contents/${encPath(path)}`, { method: "PUT", body: JSON.stringify({ message, content: base64, branch: cfg.branch, ...(fileSha ? { sha: fileSha } : {}) }) });
+  }
+
+  /* ---------- Paths inside objects ---------- */
+  const get = (o, k) => k.split(".").reduce((a, p) => (a == null ? undefined : a[p]), o);
+  function setv(o, k, v) {
+    const ps = k.split("."), last = ps.pop();
+    for (const p of ps) o = o[p] && typeof o[p] === "object" ? o[p] : (o[p] = {});
+    if (v === undefined || v === "") delete o[last]; else o[last] = v;
+  }
+
+  /* ---------- Schema ---------- */
+  const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const LINKS = { pdf: "PDF", arxiv: "arXiv", code: "Code", slides: "Slides", poster: "Poster", video: "Video", project: "Project page" };
+  const cvFields = [{ k: "period", l: "Period", ph: "2023 – present" }, { k: "title", l: "Title" }, { k: "place", l: "Place" }, { k: "detail", l: "Detail (optional)" }];
+  const TABS = [
+    { id: "profile", label: "Profile", fields: [
+      { k: "profile.name", l: "Name" },
+      { k: "profile.title", l: "Position", ph: "Ph.D. Student" },
+      { k: "profile.affiliation", l: "Affiliation" },
+      { k: "profile.location", l: "Location" },
+      { k: "profile.email", l: "Email as shown on the page", hint: "Written out to slow down spam bots, e.g. me [at] uni [dot] edu" },
+      { k: "profile.photo", l: "Portrait", t: "file", dir: "home/img/", accept: "image/*", max: 800, img: true },
+      { k: "profile.bio", l: "Bio", t: "paras", hint: "Leave a blank line between paragraphs. HTML allowed: <b>bold</b>, <a href=\"…\">link</a>." },
+      { k: "profile.interests", l: "Research interests", t: "csv", hint: "Separate with commas." },
+      { k: "profile.announcement", l: "Announcement banner", hint: "Leave empty to hide." },
+      { k: "profile.nameVariants", l: "Your name in author lists", t: "csv", hint: "Every spelling you publish under, separated by commas. These are bolded in publications." },
+      { k: "profile.links", l: "Links", t: "list", item: "link", fields: [{ k: "label", l: "Label" }, { k: "url", l: "URL", hint: "Upload a file in Files & CV and paste its path, or use a full https:// link." }] }
+    ] },
+    { id: "news", label: "News", fields: [
+      { k: "news", l: "News", t: "list", item: "news", top: true, fields: [{ k: "date", l: "Date", ph: "YYYY-MM", def: thisMonth }, { k: "text", l: "Text", t: "area", hint: "HTML allowed." }] },
+      { k: "newsShown", l: "Items shown before “Show all”", t: "num" }
+    ] },
+    { id: "pubs", label: "Publications", fields: [
+      { k: "publications", l: "Publications", t: "list", item: "publication", top: true,
+        sum: (x) => [x.year, x.title].filter(Boolean).join(" · "),
+        fields: [
+          { k: "title", l: "Title" },
+          { k: "authors", l: "Authors", hint: "Comma-separated. Add * after a name for equal contribution." },
+          { k: "venue", l: "Venue" },
+          { group: [{ k: "year", l: "Year", t: "num", def: () => new Date().getFullYear() }, { k: "type", l: "Type", t: "select", opts: ["conference", "journal", "workshop", "preprint", "thesis"], def: "conference" }] },
+          { k: "note", l: "Badge (optional)", ph: "Oral, Best Paper Award…" },
+          { k: "selected", l: "Show under “Selected”", t: "check" },
+          { k: "links.pdf", l: "PDF", t: "file", dir: "files/papers/", accept: "application/pdf" },
+          { group: Object.keys(LINKS).filter((x) => x !== "pdf").map((x) => ({ k: "links." + x, l: LINKS[x], ph: "https://…" })) },
+          { k: "bibtex", l: "BibTeX (optional)", t: "area", mono: true }
+        ] },
+      { k: "publicationsFootnote", l: "Footnote under the list" }
+    ] },
+    { id: "act", label: "Activities", fields: [
+      { k: "activities", l: "Activity groups", t: "list", item: "group", sum: (x) => x.heading, fields: [
+        { k: "heading", l: "Group heading", ph: "Invited Talks" },
+        { k: "items", l: "Entries", t: "list", item: "entry", fields: [{ k: "date", l: "Date (optional)" }, { k: "text", l: "Text", t: "area", hint: "HTML allowed." }] }
+      ] }
+    ] },
+    { id: "cv", label: "CV", fields: [
+      { k: "cv.education", l: "Education", t: "list", item: "entry", fields: cvFields },
+      { k: "cv.experience", l: "Experience", t: "list", item: "entry", fields: cvFields },
+      { k: "cv.awards", l: "Honors & awards", t: "list", item: "award", fields: cvFields },
+      { k: "cv.skills", l: "Skills", t: "csv", hint: "Separate with commas." }
+    ] },
+    { id: "photos", label: "Photos", fields: [
+      { k: "photos", l: "Photos", t: "list", item: "photo", bulk: true, sum: (x) => x.caption || x.src,
+        fields: [{ k: "src", l: "Image", t: "file", dir: "home/img/gallery/", accept: "image/*", max: 1600, img: true }, { k: "caption", l: "Caption" }] }
+    ] },
+    { id: "files", label: "Files & CV", fields: [
+      { k: "_upload", l: "Upload any file (CV, slides, poster…)", t: "file", dir: "files/", accept: "", scratch: true,
+        hint: "After uploading, copy the path into a link. Your CV button uses the link labelled “CV (PDF)” in Profile → Links." },
+      { k: "footer", l: "Footer text" }
+    ] },
+    { id: "json", label: "Raw JSON", raw: true }
+  ];
+
+  /* ---------- Rendering ---------- */
+  let uid = 0, scratch = {};
+  const strip = (s) => String(s ?? "").replace(/<[^>]*>/g, "").trim();
+  const summary = (it, f) => strip((f.sum && f.sum(it)) || it.title || it.text || it.label || it.heading || it.caption || it.src || "") || "(empty)";
+
+  function field(obj, f, onChange) {
+    if (f.group) return h("div", { class: "grid2" }, f.group.map((g) => field(obj, g, onChange)));
+    if (f.t === "list") return listField(obj, f);
+    const target = f.scratch ? scratch : obj;
+    const id = "f" + ++uid, v = get(target, f.k);
+    const commit = (val) => { if (f.scratch) { setv(scratch, f.k, val); return; } setv(obj, f.k, val); changed(); onChange && onChange(); };
+    let input;
+    if (f.t === "area" || f.t === "paras") {
+      input = h("textarea", { id, rows: f.t === "paras" ? 7 : f.mono ? 6 : 3, class: f.mono ? "mono" : null, spellcheck: f.mono ? "false" : null });
+      input.value = f.t === "paras" ? (v || []).join("\n\n") : v ?? "";
+      input.oninput = () => commit(f.t === "paras" ? input.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean) : input.value);
+    } else if (f.t === "csv") {
+      input = h("input", { id });
+      input.value = (v || []).join(", ");
+      input.oninput = () => commit(input.value.split(",").map((s) => s.trim()).filter(Boolean));
+    } else if (f.t === "num") {
+      input = h("input", { id, type: "number", inputmode: "numeric" });
+      input.value = v ?? "";
+      input.oninput = () => commit(input.value === "" ? undefined : Number(input.value));
+    } else if (f.t === "select") {
+      input = h("select", { id }, f.opts.map((o) => h("option", { value: o }, o[0].toUpperCase() + o.slice(1))));
+      input.value = v ?? f.opts[0];
+      input.onchange = () => commit(input.value);
+    } else if (f.t === "check") {
+      input = h("input", { id, type: "checkbox" });
+      input.checked = !!v;
+      input.onchange = () => commit(input.checked || undefined);
+      return h("label", { class: "check" }, input, f.l);
+    } else {
+      input = h("input", { id, placeholder: f.ph || null });
+      input.value = v ?? "";
+      input.oninput = () => commit(input.value.trim() === "" ? undefined : input.value);
+    }
+    const row = h("div", { class: "field" }, h("label", { for: id }, f.l));
+    if (f.t === "file") {
+      const picker = h("input", { type: "file", accept: f.accept || null, hidden: true });
+      const btn = h("button", { type: "button" }, "Upload…");
+      const thumb = f.img ? h("img", { class: "thumb", alt: "", hidden: !v }) : null;
+      if (thumb && v) thumb.src = v;
+      const note = h("small", {});
+      btn.onclick = () => picker.click();
+      picker.onchange = async () => {
+        const file = picker.files[0];
+        if (!file) return;
+        btn.disabled = true; note.textContent = "Uploading " + file.name + "…";
+        try {
+          const path = await upload(file, f);
+          input.value = path; commit(path);
+          if (thumb) { thumb.src = URL.createObjectURL(file); thumb.hidden = false; }
+          note.textContent = "Uploaded to " + path + (f.scratch ? "" : ". Remember to Publish.");
+        } catch (e) { note.textContent = e.message; }
+        btn.disabled = false; picker.value = "";
+      };
+      input.addEventListener("input", () => { if (thumb) { thumb.src = input.value; thumb.hidden = !input.value; } });
+      row.append(h("div", { class: "filerow" }, input, btn, picker), thumb, note);
+    } else row.append(input);
+    if (f.hint) row.append(h("small", {}, f.hint));
+    return row;
+  }
+
+  function listField(obj, f) {
+    let arr = get(obj, f.k);
+    if (!Array.isArray(arr)) { arr = []; setv(obj, f.k, arr); }
+    const box = h("div", {});
+    const newItem = () => {
+      const it = {};
+      for (const s of f.fields.flatMap((x) => x.group || [x])) {
+        if (s.def !== undefined) setv(it, s.k, typeof s.def === "function" ? s.def() : s.def);
+        if (s.t === "list") setv(it, s.k, []);
+      }
+      return it;
+    };
+    const add = () => { const i = f.top ? 0 : arr.length; arr.splice(i, 0, newItem()); changed(); draw(i); };
+    const tool = (label, title, fn, off) => h("button", { type: "button", title, "aria-label": title, disabled: off,
+      onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); } }, label);
+    const move = (i, d) => { const [x] = arr.splice(i, 1); arr.splice(i + d, 0, x); changed(); draw(i + d); };
+    const del = (i) => {
+      const [x] = arr.splice(i, 1); changed(); draw();
+      toast(`Deleted ${f.item}.`, () => { arr.splice(i, 0, x); changed(); draw(i); });
+    };
+    function draw(openIdx) {
+      box.replaceChildren(...arr.map((it, i) => {
+        const sum = h("span", { class: "sum" }, summary(it, f));
+        return h("details", { class: "item", open: openIdx === i },
+          h("summary", {}, sum, h("span", { class: "tools" },
+            tool("↑", "Move up", () => move(i, -1), i === 0),
+            tool("↓", "Move down", () => move(i, 1), i === arr.length - 1),
+            tool("✕", "Delete", () => del(i)))),
+          h("div", { class: "item-body" }, f.fields.map((s) => field(it, s, () => { sum.textContent = summary(it, f); }))));
+      }));
+      if (!arr.length) box.append(h("p", { class: "empty" }, "Nothing here yet."));
+    }
+    const btns = h("span", {}, h("button", { type: "button", class: "small", onclick: add }, "+ Add " + f.item));
+    if (f.bulk) {
+      const many = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
+      const b = h("button", { type: "button", class: "small", onclick: () => many.click() }, "Upload several…");
+      many.onchange = async () => {
+        const files = [...many.files]; many.value = "";
+        const imgField = f.fields[0];
+        for (const [n, file] of files.entries()) {
+          toast(`Uploading ${n + 1} of ${files.length}…`);
+          try { arr.push({ src: await upload(file, imgField), caption: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") }); changed(); }
+          catch (e) { toast(e.message); return; }
+        }
+        draw(); toast(`Uploaded ${files.length} photo${files.length > 1 ? "s" : ""}. Edit the captions, then Publish.`);
+      };
+      btns.append(b, many);
+    }
+    draw();
+    return h("div", { class: "list" }, h("div", { class: "list-head" }, h("h3", {}, f.l), btns), box);
+  }
+
+  function renderTabs() {
+    $("tabs").replaceChildren(...TABS.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(t.id === tab),
+      onclick: () => { tab = t.id; renderTabs(); renderEditor(); } }, t.label)));
+  }
+  function renderEditor() {
+    const t = TABS.find((x) => x.id === tab);
+    const ed = $("editor");
+    ed.replaceChildren(h("h2", {}, t.label));
+    if (t.raw) {
+      const ta = h("textarea", { class: "mono", rows: 28, spellcheck: "false", "aria-label": "Site content as JSON" });
+      ta.value = JSON.stringify(data, null, 2);
+      const msg = h("small", {});
+      ed.append(h("p", { class: "empty" }, "Everything on the site, as one JSON document. Useful for bulk edits or backups."), ta,
+        h("div", { class: "row-btns" },
+          h("button", { type: "button", onclick: () => {
+            try { data = JSON.parse(ta.value); changed(); msg.textContent = "Applied."; } catch (e) { msg.textContent = "Not valid JSON: " + e.message; }
+          } }, "Apply"),
+          h("button", { type: "button", onclick: () => { navigator.clipboard.writeText(ta.value).then(() => (msg.textContent = "Copied."), () => (msg.textContent = "Select the text and copy it manually.")); } }, "Copy"),
+          h("button", { type: "button", onclick: download }, "Download content.json")), msg);
+      return;
+    }
+    for (const f of t.fields) ed.append(field(data, f));
+    ed.scrollTop = 0;
+  }
+
+  /* ---------- Change tracking, draft, preview ---------- */
+  let draftT, prevT;
+  function changed() {
+    const dirty = JSON.stringify(data) !== saved;
+    const st = $("status");
+    st.textContent = dirty ? "Unsaved changes" : online ? "All changes published" : "Offline: download content.json to save";
+    st.className = "status" + (dirty ? " dirty" : "");
+    $("publishBtn").disabled = !dirty && online;
+    clearTimeout(draftT);
+    draftT = setTimeout(() => {
+      if (dirty) local.set(draftKey(), JSON.stringify({ json: JSON.stringify(data), t: Date.now() }));
+      else local.del(draftKey());
+    }, 500);
+    clearTimeout(prevT);
+    prevT = setTimeout(refreshPreview, 450);
+  }
+  let previewY = 0;
+  function refreshPreview() {
+    if ($("app").classList.contains("nopreview")) return;
+    window.__SITE_PREVIEW = data;
+    const fr = $("preview");
+    try { previewY = fr.contentWindow.scrollY || 0; } catch (e) {}
+    if (!fr.src) fr.src = "/index.html?preview"; else safe(() => fr.contentWindow.location.reload());
+  }
+  $("preview").addEventListener("load", () => safe(() => $("preview").contentWindow.scrollTo(0, previewY)));
+  $("previewBtn").onclick = () => {
+    const off = $("app").classList.toggle("nopreview");
+    $("previewBtn").textContent = off ? "Preview" : "Hide preview";
+    if (!off) refreshPreview();
+  };
+
+  let toastT, undoFn;
+  function toast(text, undo) {
+    $("toastText").textContent = text;
+    undoFn = undo; $("toastUndo").hidden = !undo; $("toast").hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => ($("toast").hidden = true), undo ? 7000 : 4000);
+  }
+  $("toastUndo").onclick = () => { $("toast").hidden = true; undoFn && undoFn(); };
+
+  /* ---------- Uploads ---------- */
+  async function shrink(file, max) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return null;
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (s === 1 && file.size < 600e3) return null;
+    const c = h("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((r) => c.toBlob(r, "image/jpeg", 0.86));
+  }
+  async function upload(file, f) {
+    if (!online) throw new Error("Connect with a GitHub token to upload. Or add the file to the repo yourself and type its path.");
+    let blob = file, name = file.name;
+    if (f.max && /^image\/(jpeg|png|webp)$/.test(file.type)) {
+      const small = await shrink(file, f.max);
+      if (small) { blob = small; name = name.replace(/\.[^.]+$/, "") + ".jpg"; }
+    }
+    if (blob.size > 25e6) throw new Error("That file is over 25 MB; GitHub won't take it through the web API.");
+    name = name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "file";
+    const path = `${f.dir}${new Date().toISOString().slice(0, 10)}-${Date.now().toString(36).slice(-4)}-${name}`;
+    await putFile(path, b64(new Uint8Array(await blob.arrayBuffer())), `Upload ${name}`);
+    return "/" + path;
+  }
+
+  /* ---------- Publish ---------- */
+  function download() {
+    const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" })), download: "content.json" });
+    document.body.append(a); a.click(); a.remove();
+  }
+  function changedSections() {
+    const before = safe(() => JSON.parse(saved)) || {};
+    const names = { profile: "profile", news: "news", publications: "publications", activities: "activities", cv: "CV", photos: "photos" };
+    const list = Object.keys({ ...before, ...data }).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(data[k])).map((k) => names[k] || k);
+    return [...new Set(list)];
+  }
+  $("publishBtn").onclick = () => {
+    if (!online) { download(); return; }
+    const secs = changedSections();
+    $("pubMsg").value = secs.length ? "Update " + secs.join(", ") : "Update site content";
+    $("pubLog").textContent = "";
+    $("pubGo").disabled = false; $("pubGo").textContent = "Publish";
+    $("pubDlg").showModal();
+  };
+  $("pubCancel").onclick = () => $("pubDlg").close();
+  $("pubGo").onclick = () => publish(false);
+  async function publish(force) {
+    const log = $("pubLog"), go = $("pubGo");
+    go.disabled = true; log.textContent = "Saving to GitHub…";
+    try {
+      if (force) { const j = await gh(`contents/${encPath(CONTENT)}?ref=${encodeURIComponent(cfg.branch)}`); sha = j.sha; }
+      const json = JSON.stringify(data, null, 2) + "\n";
+      const r = await putFile(CONTENT, enc(json), $("pubMsg").value.trim() || "Update site content", sha);
+      sha = r.content.sha; saved = JSON.stringify(data); local.del(draftKey()); changed();
+      log.textContent = "Saved ✓ Building the site…";
+      go.textContent = "Published";
+      watchBuild(r.commit.sha, log);
+    } catch (e) {
+      go.disabled = false;
+      if (e.status === 409 || (e.status === 422 && /sha/i.test(e.message))) {
+        log.textContent = "The content on GitHub changed since you loaded it (another device or tab?). Publishing now replaces it with your version.";
+        go.textContent = "Replace with my version"; go.onclick = () => { go.onclick = () => publish(false); publish(true); };
+      } else if (e.status === 401 || e.status === 403) {
+        log.textContent = "GitHub refused the token (" + e.message + "). It may have expired or lack Contents: write. Your edits are kept as a draft.";
+      } else log.textContent = "Couldn't publish: " + e.message + ". Your edits are kept as a draft.";
+    }
+  }
+  async function watchBuild(commit, log) {
+    for (let i = 0; i < 36; i++) {
+      await new Promise((r) => setTimeout(r, 5000));
+      let b;
+      try { b = await gh("pages/builds/latest"); } catch (e) { log.textContent = "Saved ✓ The site updates in about a minute."; return; }
+      if (b.commit === commit && b.status === "built") { log.textContent = "Live ✓ Refresh your site to see it."; toast("Your site is live with the changes."); return; }
+      if (b.commit === commit && b.status === "errored") { log.textContent = "Saved, but GitHub Pages reported a build error: " + ((b.error && b.error.message) || "unknown"); return; }
+    }
+    log.textContent = "Saved ✓ The build is taking a while; check back in a few minutes.";
+  }
+
+  /* ---------- Start ---------- */
+  function start(d) {
+    data = d; saved = JSON.stringify(d);
+    $("login").hidden = true; $("app").hidden = false;
+    $("previewBtn").hidden = false; $("publishBtn").hidden = false; $("logoutBtn").hidden = !online;
+    $("publishBtn").textContent = online ? "Publish" : "Download content.json";
+    if (matchMedia("(max-width: 1100px)").matches) { $("app").classList.add("nopreview"); $("previewBtn").textContent = "Preview"; }
+    else $("previewBtn").textContent = "Hide preview";
+    const draft = safe(() => JSON.parse(local.get(draftKey())));
+    if (draft && draft.json !== saved) {
+      $("restoreText").textContent = `You have unpublished edits from ${new Date(draft.t).toLocaleString()}.`;
+      $("restore").hidden = false;
+      $("restoreYes").onclick = () => { data = JSON.parse(draft.json); $("restore").hidden = true; renderEditor(); changed(); };
+      $("restoreNo").onclick = () => { local.del(draftKey()); $("restore").hidden = true; };
+    }
+    renderTabs(); renderEditor(); changed();
+  }
+  $("repo").value = cfg.repo; $("branch").value = cfg.branch; $("token").value = cfg.token; $("remember").checked = !!local.get("admin-token");
+  async function connect() {
+    cfg.repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, "");
+    cfg.branch = $("branch").value.trim() || "master";
+    cfg.token = $("token").value.trim();
+    if (!cfg.token) { $("loginErr").textContent = "Paste a token first, or choose Edit without connecting."; return; }
+    $("loginErr").textContent = "Connecting…"; $("connectBtn").disabled = true;
+    try {
+      const d = await loadRemote();
+      online = true;
+      local.set("admin-repo", cfg.repo); local.set("admin-branch", cfg.branch);
+      if ($("remember").checked) { local.set("admin-token", cfg.token); sess.del("admin-token"); }
+      else { sess.set("admin-token", cfg.token); local.del("admin-token"); }
+      $("loginErr").textContent = "";
+      start(d);
+    } catch (e) {
+      $("loginErr").textContent = e.status === 401 ? "GitHub rejected the token. Check it was copied fully and hasn't expired."
+        : e.status === 404 ? `Couldn't find ${CONTENT} in ${cfg.repo} on branch ${cfg.branch}, or the token has no access to that repository.`
+        : e.status === 403 ? "The token lacks permission: it needs Contents: Read and write on this repository."
+        : "Couldn't connect: " + e.message;
+    }
+    $("connectBtn").disabled = false;
+  }
+  $("connectBtn").onclick = connect;
+  $("token").addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
+  $("offlineBtn").onclick = async () => {
+    try {
+      const r = await fetch("/" + CONTENT, { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      online = false; start(await r.json());
+    } catch (e) { $("loginErr").textContent = "Couldn't load the site's content: " + e.message; }
+  };
+  $("logoutBtn").onclick = () => {
+    local.del("admin-token"); sess.del("admin-token");
+    location.reload();
+  };
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "s" && data) { e.preventDefault(); if (!$("publishBtn").disabled) $("publishBtn").click(); }
+  });
+  addEventListener("beforeunload", (e) => { if (data && JSON.stringify(data) !== saved) { e.preventDefault(); e.returnValue = ""; } });
+  if (cfg.token) connect();
+}

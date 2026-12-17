@@ -1,25 +1,35 @@
 # Academic homepage
 
 A single-page researcher website for GitHub Pages: About, News, Publications, Activities, Short CV, Photos.
-Plain HTML/CSS/JS — no build step, no Jekyll.
+Plain HTML/CSS/JS, with no build step.
 
-## Edit your content
-Almost everything lives in **`home/content.js`**: profile, bio, news, publications, activities, CV, photos.
+## Editing: the admin page (recommended)
+Open **https://jode-hrk.github.io/admin.html**, connect with a GitHub token, edit, press **Publish**.
+The site updates about a minute later.
 
-- **Profile photo:** replace `home/img/profile.svg` (or put `me.jpg` in `home/img/` and update `photo:`).
-- **Photos:** drop images in `home/img/gallery/` and list them under `photos`.
-- **CV PDF:** put your CV at `files/cv.pdf`.
-- **Your name in author lists** is bolded automatically: list every spelling in `nameVariants`.
-- Also change the `<title>` in `index.html` (it is set again by script, but search engines read the HTML).
+- Live preview of your unsaved edits beside the form.
+- Upload photos (resized automatically), your portrait, paper PDFs and your CV straight from the page.
+- Reorder, delete (with undo) and add news, publications, activities, CV entries and photos.
+- Unpublished edits are kept as a draft in your browser, so a closed tab loses nothing.
+- Ctrl/Cmd+S opens Publish.
 
-## Preview locally
+**Token, once:** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+Repository access: only `JODE-HRK.github.io`. Permissions: **Contents: Read and write** (and optionally **Pages: Read**,
+which lets the admin tell you when the site is live). The token stays in your browser and is sent only to GitHub.
+Tick “Remember on this device” only on your own computer.
+
+## Editing by hand
+All content is in **`home/content.json`**. Uploaded images go in `home/img/`, files in `files/`.
+
+Preview locally:
 ```bash
 python3 -m http.server 8000
-# open http://localhost:8000
+# open http://localhost:8000  (and http://localhost:8000/admin.html)
 ```
 
-## Publish
-Push to `master`; GitHub Pages serves the site at https://jode-hrk.github.io within a minute or two.
+## Files
+- `index.html`, `home/main.js`, `home/style.css`: the public page
+- `admin.html`, `home/admin.js`: the editor
+- `home/content.json`: everything the page shows
 
-The old Jekyll blog (2020–2023 posts) was removed from the working tree; it is still in git history
-(commit `62b8196`) if you ever need it: `git checkout 62b8196 -- _posts`.
+The old Jekyll blog (2020–2023 posts) is in git history at commit `62b8196`.

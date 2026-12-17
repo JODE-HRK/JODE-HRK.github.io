@@ -1,6 +1,18 @@
-(function () {
+(async function () {
   "use strict";
-  const S = window.SITE;
+  // Content comes from home/content.json. Inside the admin's preview pane it comes from the unsaved draft instead.
+  let S = null;
+  try { if (window.parent !== window && window.parent.__SITE_PREVIEW) S = window.parent.__SITE_PREVIEW; } catch (e) {}
+  if (!S) {
+    try {
+      const r = await fetch("/home/content.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      S = await r.json();
+    } catch (e) {
+      document.querySelector("main").innerHTML = '<p style="padding:48px 0">Could not load home/content.json. If you opened this file directly, run a local server instead (see README).</p>';
+      return;
+    }
+  }
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

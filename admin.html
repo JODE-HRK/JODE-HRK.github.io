@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Site admin</title>
+  <link rel="icon" href="/home/img/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f4f5f7, #121417); --panel: light-dark(#fff, #1b1e22); --ink: light-dark(#1f2328, #e6e6e3);
+      --muted: light-dark(#5f6672, #9aa1ab); --line: light-dark(#e1e3e8, #2e3238); --accent: light-dark(#1f5f8b, #7db7e0);
+      --accent-ink: light-dark(#fff, #10151a); --soft: light-dark(#e8f0f6, #1f2d38); --warn: light-dark(#a2431f, #f0a283);
+      --ok: light-dark(#1d7a4a, #7fd1a2);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--accent); }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar strong { font-size: 1.05rem; }
+    .grow { flex: 1; }
+    .status { color: var(--muted); font-size: .9rem; }
+    .status.dirty { color: var(--warn); }
+    .status.ok { color: var(--ok); }
+    button, .btnlink { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 14px; cursor: pointer;
+      text-decoration: none; display: inline-block; min-height: 38px; }
+    button:hover, .btnlink:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    button:disabled { opacity: .45; cursor: default; }
+    button.small { padding: 3px 10px; min-height: 30px; font-size: .88rem; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .login { max-width: 560px; margin: 48px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+    .login h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .login ol { padding-left: 20px; color: var(--muted); }
+    .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .err { color: var(--warn); min-height: 1.5em; margin: 10px 0 0; }
+
+    .wrap { display: grid; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 60px); }
+    #tabs { padding: 16px 10px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+    #tabs button { border: 0; background: none; text-align: left; border-radius: 8px; }
+    #tabs button[aria-selected="true"] { background: var(--soft); color: var(--accent); font-weight: 600; }
+    #editor { padding: 20px 24px 80px; overflow: auto; max-height: calc(100vh - 60px); }
+    #editor h2 { margin: 0 0 16px; font-size: 1.3rem; }
+    #previewPane { border-left: 1px solid var(--line); background: var(--panel); position: relative; }
+    #preview { width: 100%; height: calc(100vh - 60px); border: 0; position: sticky; top: 60px; display: block; }
+    .wrap.nopreview { grid-template-columns: 190px minmax(0, 1fr); }
+    .wrap.nopreview #previewPane { display: none; }
+
+    .field { margin: 0 0 14px; }
+    .field > label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+    .field small { display: block; color: var(--muted); font-size: .82rem; margin-top: 3px; }
+    input:not([type=checkbox]), select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--bg); font-size: 16px; }
+    textarea { resize: vertical; }
+    textarea.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+    label.check { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; font-weight: 600; font-size: .9rem; }
+    label.check input { width: 18px; height: 18px; }
+    .filerow { display: flex; gap: 8px; }
+    .filerow input { flex: 1; }
+    .thumb { margin-top: 8px; max-width: 160px; max-height: 120px; border-radius: 6px; border: 1px solid var(--line); }
+    .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 14px; }
+
+    .list { margin: 4px 0 22px; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; flex-wrap: wrap; }
+    .list-head h3 { margin: 0; font-size: 1rem; }
+    .list-head span { display: flex; gap: 6px; }
+    details.item { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+    details.item[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    details.item > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; cursor: pointer; }
+    details.item > summary::-webkit-details-marker { display: none; }
+    details.item > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+    details.item[open] > summary::before { transform: rotate(90deg); }
+    .sum { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tools { display: flex; gap: 4px; }
+    .tools button { min-height: 30px; padding: 2px 9px; }
+    .item-body { padding: 4px 14px 6px; border-top: 1px solid var(--line); }
+    .item-body .list { margin-top: 10px; }
+    .empty { color: var(--muted); margin: 6px 0; }
+
+    .banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 18px; background: var(--soft); border-bottom: 1px solid var(--line); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+      padding: 10px 16px; border-radius: 10px; display: flex; gap: 14px; align-items: center; z-index: 20; max-width: 92vw; }
+    .toast button { background: none; border: 0; color: inherit; text-decoration: underline; min-height: 0; padding: 0; }
+    dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); width: min(520px, 92vw); padding: 22px; }
+    dialog::backdrop { background: rgba(0,0,0,.4); }
+    dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    #pubLog { color: var(--muted); font-size: .9rem; white-space: pre-line; min-height: 1.4em; }
+
+    @media (max-width: 1100px) {
+      .wrap, .wrap.nopreview { grid-template-columns: 170px minmax(0, 1fr); }
+      #previewPane { position: fixed; inset: 60px 0 0; z-index: 4; }
+      .wrap.nopreview #previewPane { display: none; }
+    }
+    @media (max-width: 700px) {
+      .wrap, .wrap.nopreview { grid-template-columns: 1fr; }
+      #tabs { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; }
+      #tabs button { flex: none; }
+      #editor { max-height: none; padding: 16px; }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <strong>Site admin</strong>
+    <span id="status" class="status"></span>
+    <span class="grow"></span>
+    <button id="previewBtn" hidden>Preview</button>
+    <a class="btnlink" href="/" target="_blank" rel="noopener">View site ↗</a>
+    <button id="logoutBtn" hidden>Sign out</button>
+    <button id="publishBtn" class="primary" hidden disabled>Publish</button>
+  </header>
+  <div id="restore" class="banner" hidden>
+    <span id="restoreText"></span>
+    <button id="restoreYes" class="small">Restore draft</button>
+    <button id="restoreNo" class="small">Discard</button>
+  </div>
+
+  <section id="login" class="login">
+    <h1>Edit your homepage</h1>
+    <p class="muted">Changes are saved straight to your GitHub repository and go live about a minute later.</p>
+    <div class="field"><label for="repo">Repository</label><input id="repo" autocomplete="off"></div>
+    <div class="field"><label for="branch">Branch</label><input id="branch" autocomplete="off"></div>
+    <div class="field">
+      <label for="token">GitHub access token</label>
+      <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+      <small>Stays in this browser only; it is sent to nobody but GitHub.</small>
+    </div>
+    <label class="check"><input type="checkbox" id="remember"> Remember on this device</label>
+    <div class="row-btns">
+      <button id="connectBtn" class="primary">Connect</button>
+      <button id="offlineBtn">Edit without connecting</button>
+    </div>
+    <p class="err" id="loginErr"></p>
+    <details>
+      <summary>How do I get a token?</summary>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Fine-grained tokens → Generate new token</a>.</li>
+        <li>Repository access: <b>Only select repositories</b> → your <code>…github.io</code> repo.</li>
+        <li>Permissions → Repository: <b>Contents: Read and write</b>. Optional: <b>Pages: Read</b> to see when the site is live.</li>
+        <li>Generate, copy the token, paste it above. Pick an expiry you're comfortable with; make a new one when it runs out.</li>
+      </ol>
+      <p>Without a token you can still edit and download <code>content.json</code>, then commit it yourself.</p>
+    </details>
+  </section>
+
+  <div class="wrap" id="app" hidden>
+    <nav id="tabs" role="tablist" aria-label="Sections"></nav>
+    <main id="editor"></main>
+    <aside id="previewPane"><iframe id="preview" title="Live preview"></iframe></aside>
+  </div>
+
+  <dialog id="pubDlg">
+    <h2>Publish changes</h2>
+    <div class="field"><label for="pubMsg">Describe the change (commit message)</label><input id="pubMsg"></div>
+    <p id="pubLog"></p>
+    <div class="row-btns">
+      <button id="pubGo" class="primary">Publish</button>
+      <button id="pubCancel">Close</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button id="toastUndo" hidden>Undo</button></div>
+
+  <script src="/home/admin.js"></script>
+</body>
+</html>
