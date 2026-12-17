@@ -50,32 +50,12 @@
   },
   "news": [
     {
-      "date": "2026-12",
-      "text": "Our paper <i>Paper Title Three</i> was accepted to <b>Conference 2027</b>."
+      "date": "2026-09",
+      "text": "Present paper \"0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters\" at <b>ESORICS 2026 </b>"
     },
     {
-      "date": "2026-10",
-      "text": "Gave an invited talk at <b>Some Lab</b> on my recent work."
-    },
-    {
-      "date": "2026-07",
-      "text": "Started a summer research internship at <b>Company Research</b>."
-    },
-    {
-      "date": "2026-05",
-      "text": "Received the <b>Outstanding Student Award</b>."
-    },
-    {
-      "date": "2026-03",
-      "text": "Served as a reviewer for <b>Conference 2026</b>."
-    },
-    {
-      "date": "2025-11",
-      "text": "Passed my Ph.D. qualifying exam."
-    },
-    {
-      "date": "2025-09",
-      "text": "Presented a poster at <b>Workshop 2025</b>."
+      "date": "2026-01",
+      "text": "Paper \"0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters\" accepted by <b>ESORICS 2026 </b>"
     }
   ],
   "newsShown": 5,
