@@ -31,10 +31,16 @@
   const dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
   const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
   async function gh(path, opts = {}) {
-    const r = await fetch(`https://api.github.com/repos/${cfg.repo}/${path}`, {
-      ...opts,
-      headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.token}`, "X-GitHub-Api-Version": "2022-11-28" }
-    });
+    let r;
+    try {
+      r = await fetch(`https://api.github.com/repos/${cfg.repo}/${path}`, {
+        ...opts, cache: "no-store",
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.token}`, "X-GitHub-Api-Version": "2022-11-28" }
+      });
+    } catch (err) {
+      const e = new Error("Couldn't reach api.github.com. Check your internet connection; on a network that blocks GitHub, use a VPN or proxy.");
+      e.status = 0; throw e;
+    }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.message || r.statusText); e.status = r.status; throw e; }
     return j;
@@ -43,6 +49,16 @@
     const j = await gh(`contents/${encPath(CONTENT)}?ref=${encodeURIComponent(cfg.branch)}`);
     sha = j.sha;
     return JSON.parse(dec(j.content));
+  }
+  async function canWrite() {
+    try {
+      await putFile(CONTENT, "", "permission check", "0000000000000000000000000000000000000000");
+      return true;
+    } catch (e) {
+      if (e.status === 409 || e.status === 422) return true;
+      if (e.status === 0) throw e;
+      return false;
+    }
   }
   async function putFile(path, base64, message, fileSha) {
     return gh(`contents/${encPath(path)}`, { method: "PUT", body: JSON.stringify({ message, content: base64, branch: cfg.branch, ...(fileSha ? { sha: fileSha } : {}) }) });
@@ -173,7 +189,7 @@
           input.value = path; commit(path);
           if (thumb) { thumb.src = URL.createObjectURL(file); thumb.hidden = false; }
           note.textContent = "Uploaded to " + path + (f.scratch ? "" : ". Remember to Publish.");
-        } catch (e) { note.textContent = e.message; }
+        } catch (e) { note.textContent = "⚠ " + e.message; toast("Upload failed: " + e.message); }
         btn.disabled = false; picker.value = "";
       };
       input.addEventListener("input", () => { if (thumb) { thumb.src = input.value; thumb.hidden = !input.value; } });
@@ -344,9 +360,13 @@
   };
   $("pubCancel").onclick = () => $("pubDlg").close();
   $("pubGo").onclick = () => publish(false);
+  function fail(text) {
+    const st = $("status"); st.textContent = "⚠ Not published: " + text; st.className = "status dirty";
+    toast("Publish failed — your edits are still here as a draft.");
+  }
   async function publish(force) {
     const log = $("pubLog"), go = $("pubGo");
-    go.disabled = true; log.textContent = "Saving to GitHub…";
+    go.disabled = true; log.style.color = ""; log.textContent = "Saving to GitHub…";
     try {
       if (force) { const j = await gh(`contents/${encPath(CONTENT)}?ref=${encodeURIComponent(cfg.branch)}`); sha = j.sha; }
       const json = JSON.stringify(data, null, 2) + "\n";
@@ -361,26 +381,39 @@
         log.textContent = "The content on GitHub changed since you loaded it (another device or tab?). Publishing now replaces it with your version.";
         go.textContent = "Replace with my version"; go.onclick = () => { go.onclick = () => publish(false); publish(true); };
       } else if (e.status === 401 || e.status === 403) {
-        log.textContent = "GitHub refused the token (" + e.message + "). It may have expired or lack Contents: write. Your edits are kept as a draft.";
-      } else log.textContent = "Couldn't publish: " + e.message + ". Your edits are kept as a draft.";
+        log.textContent = "GitHub refused to save (" + e.message + "). The token has probably expired or isn't allowed to write to " + cfg.repo + ". Sign out, make a new token, and publish again: your edits are kept as a draft.";
+        fail("token not allowed to save");
+      } else if (e.status === 404) {
+        log.textContent = "GitHub answered “Not Found”. That usually means the token isn't allowed to write to " + cfg.repo + ". Sign out, make a new token, and publish again: your edits are kept as a draft.";
+        fail("token not allowed to save");
+      } else { log.textContent = "Couldn't publish: " + e.message + " Your edits are kept as a draft."; fail(e.message); }
+      log.style.color = "var(--warn)";
     }
   }
   async function watchBuild(commit, log) {
-    for (let i = 0; i < 36; i++) {
+    const want = saved, t0 = Date.now();
+    for (let i = 0; i < 60; i++) {
       await new Promise((r) => setTimeout(r, 5000));
-      let b;
-      try { b = await gh("pages/builds/latest"); } catch (e) { log.textContent = "Saved ✓ The site updates in about a minute."; return; }
-      if (b.commit === commit && b.status === "built") { log.textContent = "Live ✓ Refresh your site to see it."; toast("Your site is live with the changes."); return; }
-      if (b.commit === commit && b.status === "errored") { log.textContent = "Saved, but GitHub Pages reported a build error: " + ((b.error && b.error.message) || "unknown"); return; }
+      if (saved !== want) return; // a newer publish took over
+      const secs = Math.round((Date.now() - t0) / 1000);
+      try {
+        const r = await fetch(`/${CONTENT}?v=${Date.now()}`, { cache: "no-store" });
+        if (r.ok && JSON.stringify(await r.json()) === want) {
+          log.textContent = "Live ✓ Your site shows the new version (refresh it if it's open).";
+          toast("Your site is live with the changes."); refreshPreview(); return;
+        }
+      } catch (e) {}
+      log.textContent = `Saved to GitHub ✓ Waiting for GitHub Pages to rebuild… ${secs}s`;
     }
-    log.textContent = "Saved ✓ The build is taking a while; check back in a few minutes.";
+    log.textContent = "Saved to GitHub ✓ GitHub Pages is slow right now; the site should update within a few minutes.";
   }
 
   /* ---------- Start ---------- */
   function start(d) {
     data = d; saved = JSON.stringify(d);
     $("login").hidden = true; $("app").hidden = false;
-    $("previewBtn").hidden = false; $("publishBtn").hidden = false; $("logoutBtn").hidden = !online;
+    $("previewBtn").hidden = false; $("publishBtn").hidden = false; $("logoutBtn").hidden = false;
+    $("logoutBtn").textContent = online ? "Sign out / change repo" : "Connect to GitHub";
     $("publishBtn").textContent = online ? "Publish" : "Download content.json";
     if (matchMedia("(max-width: 1100px)").matches) { $("app").classList.add("nopreview"); $("previewBtn").textContent = "Preview"; }
     else $("previewBtn").textContent = "Hide preview";
@@ -395,13 +428,18 @@
   }
   $("repo").value = cfg.repo; $("branch").value = cfg.branch; $("token").value = cfg.token; $("remember").checked = !!local.get("admin-token");
   async function connect() {
-    cfg.repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, "");
+    cfg.repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/+$/, "");
+    if (!cfg.repo.includes("/")) cfg.repo = cfg.repo.replace(/\.github\.io$/i, "") + "/" + cfg.repo.replace(/\.github\.io$/i, "") + ".github.io";
+    $("repo").value = cfg.repo;
     cfg.branch = $("branch").value.trim() || "master";
     cfg.token = $("token").value.trim();
     if (!cfg.token) { $("loginErr").textContent = "Paste a token first, or choose Edit without connecting."; return; }
     $("loginErr").textContent = "Connecting…"; $("connectBtn").disabled = true;
     try {
       const d = await loadRemote();
+      if (!(await canWrite())) {
+        const e = new Error("no-write"); e.status = "no-write"; throw e;
+      }
       online = true;
       local.set("admin-repo", cfg.repo); local.set("admin-branch", cfg.branch);
       if ($("remember").checked) { local.set("admin-token", cfg.token); sess.del("admin-token"); }
@@ -409,7 +447,9 @@
       $("loginErr").textContent = "";
       start(d);
     } catch (e) {
-      $("loginErr").textContent = e.status === 401 ? "GitHub rejected the token. Check it was copied fully and hasn't expired."
+      $("loginErr").textContent = e.status === "no-write" ? `This token can read ${cfg.repo} but is not allowed to save to it, so publishing would fail. Make a new token with the button below (classic token, “public_repo” ticked), or give your fine-grained token “Contents: Read and write” on this repository.`
+        : e.status === 0 ? e.message
+        : e.status === 401 ? "GitHub rejected the token. Check it was copied fully and hasn't expired."
         : e.status === 404 ? `Couldn't find ${CONTENT} in ${cfg.repo} on branch ${cfg.branch}, or the token has no access to that repository.`
         : e.status === 403 ? "The token lacks permission: it needs Contents: Read and write on this repository."
         : "Couldn't connect: " + e.message;

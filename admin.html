@@ -37,7 +37,11 @@
     .login h1 { margin: 0 0 6px; font-size: 1.4rem; }
     .login ol { padding-left: 20px; color: var(--muted); }
     .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .err { color: var(--warn); min-height: 1.5em; margin: 10px 0 0; }
+    .err { color: var(--warn); min-height: 1.5em; margin: 10px 0 0; font-weight: 600; }
+    .help { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .help ol { padding-left: 20px; }
+    .help li { margin-bottom: 6px; }
+    .muted { color: var(--muted); }
 
     .wrap { display: grid; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 60px); }
     #tabs { padding: 16px 10px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
@@ -127,7 +131,7 @@
     <div class="field"><label for="branch">Branch</label><input id="branch" autocomplete="off"></div>
     <div class="field">
       <label for="token">GitHub access token</label>
-      <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+      <input id="token" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">
       <small>Stays in this browser only; it is sent to nobody but GitHub.</small>
     </div>
     <label class="check"><input type="checkbox" id="remember"> Remember on this device</label>
@@ -136,16 +140,20 @@
       <button id="offlineBtn">Edit without connecting</button>
     </div>
     <p class="err" id="loginErr"></p>
-    <details>
-      <summary>How do I get a token?</summary>
+    <div class="help">
+      <p><b>Need a token?</b> The simplest kind takes three clicks:</p>
       <ol>
-        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Fine-grained tokens → Generate new token</a>.</li>
-        <li>Repository access: <b>Only select repositories</b> → your <code>…github.io</code> repo.</li>
-        <li>Permissions → Repository: <b>Contents: Read and write</b>. Optional: <b>Pages: Read</b> to see when the site is live.</li>
-        <li>Generate, copy the token, paste it above. Pick an expiry you're comfortable with; make a new one when it runs out.</li>
+        <li><a class="btnlink" href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Homepage%20admin" target="_blank" rel="noopener">Create a token on GitHub ↗</a></li>
+        <li>“public_repo” is already ticked. Pick an expiration, scroll down, click <b>Generate token</b>.</li>
+        <li>Copy the token (starts with <code>ghp_</code>) and paste it above.</li>
       </ol>
-      <p>Without a token you can still edit and download <code>content.json</code>, then commit it yourself.</p>
-    </details>
+      <details>
+        <summary>Prefer a fine-grained token?</summary>
+        <p>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick your <code>…github.io</code> repo, then under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>.
+        If the repository list doesn't show your repo, or you can't change it on an existing token, use the simple token above instead.</p>
+      </details>
+      <p class="muted">Without a token you can still edit and download <code>content.json</code>, then commit it yourself.</p>
+    </div>
   </section>
 
   <div class="wrap" id="app" hidden>
