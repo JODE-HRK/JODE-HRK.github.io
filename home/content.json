@@ -51,11 +51,11 @@
   "news": [
     {
       "date": "2026-09",
-      "text": "Present paper \"0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters\" at <b>ESORICS 2026 </b>"
+      "text": "Present paper <b>0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters</b> at <b>ESORICS 2026 </b>"
     },
     {
       "date": "2026-01",
-      "text": "Paper \"0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters\" accepted by <b>ESORICS 2026 </b>"
+      "text": "Paper <b>0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters</b> accepted by <b>ESORICS 2026 </b>"
     }
   ],
   "newsShown": 5,
