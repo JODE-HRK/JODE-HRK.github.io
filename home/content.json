@@ -4,18 +4,19 @@
     "nameVariants": [
       "Rongkuan He"
     ],
-    "title": "Ph.D. Student",
-    "affiliation": " Department of Electrical Engineering (ESAT), KU Leuven",
-    "location": "Düsseldorf, Germany",
+    "title": "Ph.D. ",
+    "affiliation": "Department of Electrical Engineering (ESAT), KU Leuven",
+    "location": "Leuven, Belgium ",
     "photo": "/home/img/profile.svg",
+    "email": "rongkuan.he@esat.kuleuven.be",
     "links": [
       {
         "label": "Email",
-        "url": "mailto:944515842@qq.com"
+        "url": "mailto:rongkuan.he@esat.kuleuven.be"
       },
       {
         "label": "Google Scholar",
-        "url": "https://scholar.google.com/"
+        "url": "https://scholar.google.com/citations?user=AYrBba4AAAAJ&hl=en"
       },
       {
         "label": "GitHub",
@@ -23,24 +24,27 @@
       },
       {
         "label": "ORCID",
-        "url": "https://orcid.org/"
+        "url": "https://orcid.org/0009-0007-4848-1674"
       },
       {
         "label": "LinkedIn",
-        "url": "https://www.linkedin.com/"
+        "url": "https://www.linkedin.com/in/jodehrk/"
       },
       {
         "label": "CV (PDF)",
         "url": "/files/cv.pdf"
       }
     ],
-    "bio": [],
-    "interests": [
-      "Remote Attestation",
-      "Cluster System Security",
-      "KV-Cache Security"
+    "bio": [
+      "I am a Ph.D. candidate at <a href='#'>Your University</a>, advised by <a href='#'>Prof. Advisor Name</a>. My research focuses on <b>topic A</b>, <b>topic B</b>, and their applications to <b>topic C</b>.",
+      "Before that, I received my B.S. from <a href='#'>Another University</a>. I am broadly interested in building systems that are efficient, reliable, and useful in the real world."
     ],
-    "email": "rongkuan.he@esat.kuleuven.be"
+    "interests": [
+      "Research interest 1",
+      "Research interest 2",
+      "Research interest 3",
+      "Research interest 4"
+    ]
   },
   "news": [
     {
