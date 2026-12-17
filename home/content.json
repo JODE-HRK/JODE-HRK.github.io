@@ -112,106 +112,28 @@
     }
   ],
   "publicationsFootnote": "* denotes equal contribution.",
-  "activities": [
-    {
-      "heading": "Invited Talks",
-      "items": [
-        {
-          "date": "2026-10",
-          "text": "<b>Talk title</b> — Some Lab, Some University"
-        },
-        {
-          "date": "2026-04",
-          "text": "<b>Talk title</b> — Reading group, Company"
-        }
-      ]
-    },
-    {
-      "heading": "Professional Service",
-      "items": [
-        {
-          "date": "",
-          "text": "Reviewer: CONF 2025, 2026; Journal of Something"
-        },
-        {
-          "date": "",
-          "text": "Program committee: Workshop 2026"
-        }
-      ]
-    },
-    {
-      "heading": "Teaching",
-      "items": [
-        {
-          "date": "Fall 2025",
-          "text": "Teaching Assistant, <i>CS 101: Intro to Something</i>"
-        },
-        {
-          "date": "Spring 2025",
-          "text": "Teaching Assistant, <i>CS 202: Advanced Something</i>"
-        }
-      ]
-    },
-    {
-      "heading": "Mentoring & Outreach",
-      "items": [
-        {
-          "date": "2026",
-          "text": "Mentored two undergraduate research students"
-        }
-      ]
-    }
-  ],
+  "activities": [],
   "cv": {
     "education": [
       {
-        "period": "2023 – present",
-        "title": "Ph.D. in Computer Science",
-        "place": "Your University",
-        "detail": "Advisor: Prof. Advisor Name"
+        "period": "2025 – present",
+        "title": "Ph.D. in Electrical Engineering",
+        "detail": "Advisor: Prof. Bart Preneel & Dr. Yong Li",
+        "place": "COSIC, ESAT, KU Leuven"
       },
       {
-        "period": "2021 – 2023",
+        "period": "2022 – 2024",
         "title": "M.S. in Computer Science",
-        "place": "Your University"
+        "place": "KTH Royal Institute of Technology"
       },
       {
-        "period": "2017 – 2021",
-        "title": "B.S. in Something",
-        "place": "Another University",
-        "detail": "GPA 3.9/4.0, graduated with honors"
+        "period": "2018 – 2022",
+        "title": "B.S. in Computer Science",
+        "place": "Hunan Normal University"
       }
     ],
-    "experience": [
-      {
-        "period": "Summer 2026",
-        "title": "Research Intern",
-        "place": "Company Research",
-        "detail": "Worked on project X with mentor Y."
-      },
-      {
-        "period": "2022 – 2023",
-        "title": "Research Assistant",
-        "place": "Some Lab"
-      }
-    ],
-    "awards": [
-      {
-        "period": "2026",
-        "title": "Outstanding Student Award",
-        "place": "Your University"
-      },
-      {
-        "period": "2025",
-        "title": "Best Paper Award",
-        "place": "Workshop on Something"
-      },
-      {
-        "period": "2023",
-        "title": "Graduate Fellowship",
-        "place": "Funding Agency"
-      }
-    ],
+    "experience": [],
+    "awards": [],
     "skills": [
       "Python",
       "PyTorch",
