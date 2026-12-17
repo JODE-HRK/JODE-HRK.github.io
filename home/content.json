@@ -105,27 +105,7 @@
   "photos": [
     {
       "src": "/home/img/gallery/photo1.svg",
-      "caption": "Presenting at Conference 2026"
-    },
-    {
-      "src": "/home/img/gallery/photo2.svg",
-      "caption": "Lab retreat, 2026"
-    },
-    {
-      "src": "/home/img/gallery/photo3.svg",
-      "caption": "Poster session, Workshop 2025"
-    },
-    {
-      "src": "/home/img/gallery/photo4.svg",
-      "caption": "Summer internship team"
-    },
-    {
-      "src": "/home/img/gallery/photo5.svg",
-      "caption": "Hiking after the deadline"
-    },
-    {
-      "src": "/home/img/gallery/photo6.svg",
-      "caption": "Graduation day"
+      "caption": "Presenting at ESORICS 2026"
     }
   ],
   "footer": "Last updated: December 2026"
