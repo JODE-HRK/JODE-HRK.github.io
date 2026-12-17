@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JODE — Researcher</title>
+  <meta name="claude:search" content="A researcher's personal academic homepage template with sections for about, news, publications, activities, a short CV and a photo gallery. Visitors filter publications by type, expand BibTeX, and open photos in a lightbox. Clean serif-and-sans academic style with light and dark modes, similar to an al-folio or academic GitHub Pages site.">
+  <meta name="description" content="Personal academic homepage: publications, news, activities, CV and photos.">
+  <link rel="icon" href="/home/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/home/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#about" id="brand">JODE</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav id="nav">
+        <a href="#about">About</a>
+        <a href="#news">News</a>
+        <a href="#publications">Publications</a>
+        <a href="#activities">Activities</a>
+        <a href="#cv">CV</a>
+        <a href="#photos">Photos</a>
+        <a href="/archive/">Blog</a>
+        <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="about" class="about">
+      <div class="about-side">
+        <img id="photo" class="avatar" alt="Portrait photo">
+        <h1 id="name"></h1>
+        <p class="role" id="role"></p>
+        <p class="muted" id="affil"></p>
+        <p class="muted small" id="email"></p>
+        <ul class="links" id="links"></ul>
+      </div>
+      <div class="about-main">
+        <h2 class="section-title">About me</h2>
+        <div id="bio"></div>
+        <div id="announcement"></div>
+        <h3 class="sub">Research interests</h3>
+        <ul class="chips" id="interests"></ul>
+      </div>
+    </section>
+
+    <section id="news">
+      <h2 class="section-title">News</h2>
+      <ul class="timeline" id="newsList"></ul>
+      <button class="text-btn" id="newsToggle" hidden></button>
+    </section>
+
+    <section id="publications">
+      <div class="section-head">
+        <h2 class="section-title">Publications</h2>
+        <div class="filters" id="pubFilters" role="tablist"></div>
+      </div>
+      <div id="pubList"></div>
+      <p class="muted small" id="pubFoot"></p>
+    </section>
+
+    <section id="activities">
+      <h2 class="section-title">Activities</h2>
+      <div class="grid-2" id="actList"></div>
+    </section>
+
+    <section id="cv">
+      <div class="section-head">
+        <h2 class="section-title">Short CV</h2>
+        <a class="btn" id="cvDownload" href="/files/cv.pdf">Download full CV</a>
+      </div>
+      <div id="cvBody"></div>
+    </section>
+
+    <section id="photos">
+      <h2 class="section-title">Photos</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p id="footer"></p>
+  </footer>
+
+  <dialog id="lightbox" aria-label="Photo viewer">
+    <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <figure>
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button>
+  </dialog>
+
+  <script src="/home/content.js"></script>
+  <script src="/home/main.js"></script>
+</body>
+</html>
