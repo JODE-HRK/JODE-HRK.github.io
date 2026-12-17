@@ -36,14 +36,16 @@
       }
     ],
     "bio": [
-      "I am a Ph.D. candidate at <a href='#'>Your University</a>, advised by <a href='#'>Prof. Advisor Name</a>. My research focuses on <b>topic A</b>, <b>topic B</b>, and their applications to <b>topic C</b>.",
-      "Before that, I received my B.S. from <a href='#'>Another University</a>. I am broadly interested in building systems that are efficient, reliable, and useful in the real world."
+      "I am an Industrial Ph.D. candidate at\n<a href=\"https://www.kuleuven.be/\">KU Leuven</a>\n(<a href=\"https://www.esat.kuleuven.be/cosic/\">ESAT-COSIC</a>),\nin collaboration with Huawei Trusted Technology Lab,\nunder the supervision of <a href=\"#\">Prof. Bart Preneel</a>\nand <a href=\"#\">Dr. Yong Li</a>.",
+      "My research interests lie in <b>LLM inference security</b>,\n<b>large-scale device authentication</b>,\n<b>secure network protocols</b>, and <b>applied cryptography</b>,\nwith a particular focus on securing hyperscale AI infrastructure.",
+      "Previously, I obtained my Master's degree from\n<a href=\"https://www.kth.se/en\">KTH Royal Institute of Technology</a>.",
+      "I am broadly interested in building secure, trustworthy,\nand scalable computing systems."
     ],
     "interests": [
-      "Research interest 1",
-      "Research interest 2",
-      "Research interest 3",
-      "Research interest 4"
+      "Device Authentication",
+      "LLM Inference Security",
+      "Network Protocols",
+      "Applied Post-Quantum Cryptography"
     ]
   },
   "news": [
