@@ -1,38 +1,25 @@
-# 新生 New Life
+# Academic homepage
 
-欢迎访问我的个人主页！我是JODE！
+A single-page researcher website for GitHub Pages: About, News, Publications, Activities, Short CV, Photos.
+Plain HTML/CSS/JS — no build step, no Jekyll.
 
-<!-- .slide -->
+## Edit your content
+Almost everything lives in **`home/content.js`**: profile, bio, news, publications, activities, CV, photos.
 
-## My Contacts
+- **Profile photo:** replace `home/img/profile.svg` (or put `me.jpg` in `home/img/` and update `photo:`).
+- **Photos:** drop images in `home/img/gallery/` and list them under `photos`.
+- **CV PDF:** put your CV at `files/cv.pdf`.
+- **Your name in author lists** is bolded automatically: list every spelling in `nameVariants`.
+- Also change the `<title>` in `index.html` (it is set again by script, but search engines read the HTML).
 
-- Phone: **+86 18390948041**
-- Site:  **www.joderider.cn**
+## Preview locally
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
 
-<!-- .slide vertical=true -->
+## Publish
+Push to `master`; GitHub Pages serves the site at https://jode-hrk.github.io within a minute or two.
 
-- E-mail:**944515842@qq.com**
-- WeChat: **JODEhrk**
-- QQ: **944515842**
-
-<!-- .slide -->
-
-## My Skills
-
-<!-- .slide vertical=true -->
-
-- **C/C++**, Learning
-  - **Algorithm** Learning
-- **JAVA**, Familiar
-- **Git**, Learning
-
-<!-- .slide -->
-
-## My Achievements
-
-- **2019年 北京DoraHack黑客马拉松  微软赛道冠军**
-- **2019年 湖南省ACM省赛 一等奖（金牌）**
-- **2019年 湖南省湘潭市湘潭大学 CCPC 无人船杯邀请赛 铜牌**
-- **2019年 陕西省西安市西北工业大学 ICPC 邀请赛铜牌**
-
-点击右上角的列表展开，开始阅读我的博客吧！
+The old Jekyll blog (2020–2023 posts) was removed from the working tree; it is still in git history
+(commit `62b8196`) if you ever need it: `git checkout 62b8196 -- _posts`.

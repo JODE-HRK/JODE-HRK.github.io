@@ -22,7 +22,6 @@ window.SITE = {
       { label: "Email",          url: "mailto:944515842@qq.com" },
       { label: "Google Scholar", url: "https://scholar.google.com/" },
       { label: "GitHub",         url: "https://github.com/JODE-HRK" },
-      { label: "Blog",           url: "/archive/" },
       { label: "ORCID",          url: "https://orcid.org/" },
       { label: "LinkedIn",       url: "https://www.linkedin.com/" },
       { label: "CV (PDF)",       url: "/files/cv.pdf" }
