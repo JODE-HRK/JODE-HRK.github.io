@@ -37,7 +37,7 @@
     ],
     "bio": [
       "I am an Industrial Ph.D. candidate at\n<a href=\"https://www.kuleuven.be/\">KU Leuven</a>\n(<a href=\"https://www.esat.kuleuven.be/cosic/\">ESAT-COSIC</a>),\nin collaboration with Huawei Trusted Technology Lab,\nunder the supervision of <a href=\"https://www.kuleuven.be/wieiswie/en/person/00003308\">Prof. Bart Preneel</a>\nand Dr. Yong Li.",
-      "My research interests lie in <b>LLM inference security</b>,\n<b>large-scale device authentication</b>,\n<b>secure network protocols</b>, and <b>applied cryptography</b>,\nwith a particular focus on securing hyperscale AI infrastructure.",
+      "My research interests lie in <b>LLM inference security</b>,\n<b>large-scale device authentication</b>,\n<b>secure network protocols</b>, and <b>applied cryptography</b>,\nwith a particular focus on <b>securing hyperscale AI infrastructure</b>.",
       "Previously, I obtained my Master's degree from\n<a href=\"https://www.kth.se/en\">KTH Royal Institute of Technology</a>.",
       "I am broadly interested in building secure, trustworthy,\nand scalable computing systems."
     ],
