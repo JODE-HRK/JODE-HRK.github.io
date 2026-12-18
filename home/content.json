@@ -46,7 +46,8 @@
       "LLM Inference Security",
       "Network Protocols",
       "Applied Post-Quantum Cryptography"
-    ]
+    ],
+    "social": []
   },
   "news": [
     {
@@ -110,5 +111,25 @@
       "caption": "Presenting at ESORICS 2026"
     }
   ],
+  "blog": {
+    "title": "Blog",
+    "intro": "Informal notes on life, travel and whatever is on my mind."
+  },
+  "posts": [
+    {
+      "title": "How to write a post (draft guide)",
+      "date": "2026-12-18",
+      "category": "Meta",
+      "tags": [
+        "guide"
+      ],
+      "body": "This post is a **draft**, so only you can see it (in the admin preview). Use it as a cheat sheet, then delete it or untick *Draft* once you've rewritten it.\n\n## Writing\n\nLeave a blank line between paragraphs.\nA single line break stays a line break, which is handy for informal writing.\n\n- **bold**, *italic*, ~~crossed out~~\n- [a link](https://jode-hrk.github.io)\n- `inline code`\n\n> Quotes look like this.\n\n## Pictures\n\nUse the **🖼 Image…** button above the text box. An image on its own line is shown full width, and the text in the square brackets becomes its caption.\n\n---\n\nTips: give each post a **category** (Life, Travel, Thoughts…) so visitors can filter, and add a few **tags** to link related posts.",
+      "hidden": true
+    }
+  ],
+  "life": {
+    "title": "Beyond research",
+    "sections": []
+  },
   "footer": "Last updated: December 2026"
 }

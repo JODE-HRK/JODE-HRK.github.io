@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Life</title>
+  <meta name="description" content="Beyond research: hobbies, what I'm up to, and where to find me.">
+  <link rel="icon" href="/home/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/home/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" id="brand">Home</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav id="nav">
+        <a href="/">Home</a>
+        <a href="/#publications">Publications</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="/blog.html" data-needs="blog" hidden>Blog</a>
+        <a href="/life.html" data-needs="life">Life</a>
+        <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <header class="page-head">
+      <h1 class="page-title" id="lifeTitle">Life</h1>
+      <div class="lead prose" id="lifeIntro"></div>
+    </header>
+
+    <aside class="now-card" id="nowBlock" hidden>
+      <h2>Now <span class="muted small" id="nowDate"></span></h2>
+      <div class="prose" id="nowBody"></div>
+    </aside>
+
+    <div id="lifeSections"></div>
+
+    <section id="social" class="social-section" hidden>
+      <h2 class="section-title">Find me elsewhere</h2>
+      <div class="social-grid" id="socialGrid"></div>
+    </section>
+
+    <p class="empty" id="lifeEmpty" hidden>Nothing here yet. Check back soon.</p>
+  </main>
+
+  <footer class="footer">
+    <p id="footer"></p>
+  </footer>
+
+  <dialog id="qrDlg" class="qr-dlg" aria-label="QR code">
+    <img id="qrImg" alt="">
+    <p id="qrCap"></p>
+    <button id="qrClose" class="btn-plain">Close</button>
+  </dialog>
+
+  <script src="/home/site.js"></script>
+  <script src="/home/life.js"></script>
+</body>
+</html>

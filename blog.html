@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog</title>
+  <meta name="description" content="Informal notes and posts.">
+  <link rel="icon" href="/home/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/home/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" id="brand">Home</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav id="nav">
+        <a href="/">Home</a>
+        <a href="/#publications">Publications</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="/blog.html" data-needs="blog">Blog</a>
+        <a href="/life.html" data-needs="life" hidden>Life</a>
+        <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="listView">
+      <header class="page-head">
+        <h1 class="page-title" id="blogTitle">Blog</h1>
+        <p class="lead" id="blogIntro"></p>
+      </header>
+      <div class="toolbar">
+        <div class="filters" id="catFilters" role="tablist" aria-label="Categories"></div>
+        <input type="search" id="q" class="search" placeholder="Search posts…" aria-label="Search posts">
+      </div>
+      <p class="muted small" id="tagNote"></p>
+      <div id="postList"></div>
+    </div>
+    <article id="postView" class="post" hidden></article>
+  </main>
+
+  <footer class="footer">
+    <p id="footer"></p>
+  </footer>
+
+  <script src="/home/site.js"></script>
+  <script src="/home/blog.js"></script>
+</body>
+</html>

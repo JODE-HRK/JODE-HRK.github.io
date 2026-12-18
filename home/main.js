@@ -195,6 +195,13 @@
   /* ---------- Footer ---------- */
   $("footer").innerHTML = `© ${new Date().getFullYear()} ${esc(p.name)} · ${esc(S.footer || "")}`;
 
+  /* ---------- Blog / Life links, recent posts, social links (home/site.js) ---------- */
+  if (window.Site) {
+    Site.nav(S, "home");
+    Site.recent(S, $("recentPosts"), $("notes"));
+    Site.footerSocial(S);
+  }
+
   /* ---------- Active nav link on scroll ---------- */
   const links = [...nav.querySelectorAll("a")];
   const obs = new IntersectionObserver((entries) => {

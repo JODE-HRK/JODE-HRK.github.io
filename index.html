@@ -21,6 +21,9 @@
         <a href="#activities">Activities</a>
         <a href="#cv">CV</a>
         <a href="#photos">Photos</a>
+        <span class="nav-sep" aria-hidden="true" hidden></span>
+        <a href="/blog.html" data-needs="blog" hidden>Blog</a>
+        <a href="/life.html" data-needs="life" hidden>Life</a>
         <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
       </nav>
     </div>
@@ -49,6 +52,14 @@
       <h2 class="section-title">News</h2>
       <ul class="timeline" id="newsList"></ul>
       <button class="text-btn" id="newsToggle" hidden></button>
+    </section>
+
+    <section id="notes" hidden>
+      <div class="section-head">
+        <h2 class="section-title">Recent posts</h2>
+        <a href="/blog.html">All posts →</a>
+      </div>
+      <div class="post-rows" id="recentPosts"></div>
     </section>
 
     <section id="publications">
@@ -93,6 +104,7 @@
     <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button>
   </dialog>
 
+  <script src="/home/site.js"></script>
   <script src="/home/main.js"></script>
 </body>
 </html>

@@ -75,6 +75,10 @@
   /* ---------- Schema ---------- */
   const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
   const LINKS = { pdf: "PDF", arxiv: "arXiv", code: "Code", slides: "Slides", poster: "Poster", video: "Video", project: "Project page" };
+  const today = () => new Date().toISOString().slice(0, 10);
+  const categories = () => [...new Set([...(data.posts || []).map((x) => x.category).filter(Boolean), "Life", "Travel", "Thoughts", "Reading", "Tech notes"])];
+  const PLATFORMS = ["Instagram", "X / Twitter", "Bluesky", "Mastodon", "Threads", "Facebook", "YouTube", "Bilibili", "Zhihu", "Xiaohongshu",
+    "WeChat", "Weibo", "Douyin", "TikTok", "Strava", "Goodreads", "Spotify", "Steam", "Personal blog", "Other"];
   const cvFields = [{ k: "period", l: "Period", ph: "2023 – present" }, { k: "title", l: "Title" }, { k: "place", l: "Place" }, { k: "detail", l: "Detail (optional)" }];
   const TABS = [
     { id: "profile", label: "Profile", fields: [
@@ -126,6 +130,42 @@
       { k: "photos", l: "Photos", t: "list", item: "photo", bulk: true, sum: (x) => x.caption || x.src,
         fields: [{ k: "src", l: "Image", t: "file", dir: "home/img/gallery/", accept: "image/*", max: 1600, img: true }, { k: "caption", l: "Caption" }] }
     ] },
+    { id: "blog", label: "Blog", preview: "/blog.html", fields: [
+      { k: "blog.title", l: "Page title", ph: "Blog" },
+      { k: "blog.intro", l: "Intro line", t: "area", hint: "A sentence shown under the title. The Blog link appears in the menu once there is at least one post that isn't a draft." },
+      { k: "posts", l: "Posts", t: "list", item: "post", top: true,
+        sum: (x) => [x.hidden ? "[draft]" : "", x.pinned ? "📌" : "", x.date, x.title].filter(Boolean).join(" · "),
+        fields: [
+          { k: "title", l: "Title" },
+          { group: [{ k: "date", l: "Date", ph: "YYYY-MM-DD", def: today }, { k: "category", l: "Category", ph: "Life, Travel, Thoughts…", suggest: categories }] },
+          { k: "tags", l: "Tags (optional)", t: "csv", hint: "Separate with commas." },
+          { k: "body", l: "Post", t: "md", dir: "home/img/posts/", rows: 16 },
+          { k: "summary", l: "Summary (optional)", t: "area", hint: "Shown in the post list. Leave empty to use the first lines of the post." },
+          { k: "cover", l: "Cover image (optional)", t: "file", dir: "home/img/posts/", accept: "image/*", max: 1600, img: true },
+          { group: [{ k: "hidden", l: "Draft: hide from visitors", t: "check" }, { k: "pinned", l: "Pin to the top", t: "check" }] },
+          { k: "slug", l: "Web address (optional)", ph: "my-first-post", hint: "The post opens at /blog.html?p=this-text. Leave empty to make one from the title. Changing it later breaks old links." }
+        ] }
+    ] },
+    { id: "life", label: "Life", preview: "/life.html", fields: [
+      { k: "life.title", l: "Page title", ph: "Beyond research" },
+      { k: "life.intro", l: "Intro", t: "md", dir: "home/img/life/", rows: 5, hint: "A few informal lines about yourself." },
+      { k: "life.now", l: "“Now” box (optional)", t: "md", dir: "home/img/life/", rows: 5, hint: "What you're up to these days: reading, learning, travelling… Leave empty to hide." },
+      { k: "life.nowUpdated", l: "“Now” last updated", ph: "YYYY-MM" },
+      { k: "life.sections", l: "Sections", t: "list", item: "section", sum: (x) => [x.emoji, x.heading].filter(Boolean).join(" "),
+        fields: [
+          { group: [{ k: "heading", l: "Heading", ph: "Hobbies, Travel, Music…" }, { k: "emoji", l: "Emoji (optional)", ph: "🎸" }] },
+          { k: "text", l: "Text", t: "md", dir: "home/img/life/", rows: 8 }
+        ] }
+    ] },
+    { id: "social", label: "Social media", preview: "/life.html#social", fields: [
+      { k: "profile.social", l: "Accounts", t: "list", item: "account", sum: (x) => [x.platform, x.handle].filter(Boolean).join(" · "),
+        fields: [
+          { group: [{ k: "platform", l: "Platform", t: "select", opts: PLATFORMS, def: "Instagram" }, { k: "handle", l: "Name or handle", ph: "@yourname" }] },
+          { k: "url", l: "Profile link", ph: "https://…", hint: "For apps without profile links, like WeChat, leave this empty and upload a QR code instead." },
+          { k: "qr", l: "QR code (optional)", t: "file", dir: "home/img/social/", accept: "image/*", max: 800, img: true }
+        ] },
+      { k: "socialHideFooter", l: "Hide these from the footer (they still show on the Life page)", t: "check" }
+    ] },
     { id: "files", label: "Files & CV", fields: [
       { k: "_upload", l: "Upload any file (CV, slides, poster…)", t: "file", dir: "files/", accept: "", scratch: true,
         hint: "After uploading, copy the path into a link. Your CV button uses the link labelled “CV (PDF)” in Profile → Links." },
@@ -146,8 +186,8 @@
     const id = "f" + ++uid, v = get(target, f.k);
     const commit = (val) => { if (f.scratch) { setv(scratch, f.k, val); return; } setv(obj, f.k, val); changed(); onChange && onChange(); };
     let input;
-    if (f.t === "area" || f.t === "paras") {
-      input = h("textarea", { id, rows: f.t === "paras" ? 7 : f.mono ? 6 : 3, class: f.mono ? "mono" : null, spellcheck: f.mono ? "false" : null });
+    if (f.t === "area" || f.t === "paras" || f.t === "md") {
+      input = h("textarea", { id, rows: f.rows || (f.t === "paras" ? 7 : f.mono ? 6 : 3), class: f.mono ? "mono" : null, spellcheck: f.mono ? "false" : null });
       input.value = f.t === "paras" ? (v || []).join("\n\n") : v ?? "";
       input.oninput = () => commit(f.t === "paras" ? input.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean) : input.value);
     } else if (f.t === "csv") {
@@ -173,6 +213,13 @@
       input.oninput = () => commit(input.value.trim() === "" ? undefined : input.value);
     }
     const row = h("div", { class: "field" }, h("label", { for: id }, f.l));
+    if (f.suggest) {
+      const dl = h("datalist", { id: id + "-dl" });
+      input.setAttribute("list", dl.id);
+      input.addEventListener("focus", () => dl.replaceChildren(...f.suggest().map((o) => h("option", { value: o }))));
+      row.append(dl);
+    }
+    if (f.t === "md") row.append(mdTools(input, f));
     if (f.t === "file") {
       const picker = h("input", { type: "file", accept: f.accept || null, hidden: true });
       const btn = h("button", { type: "button" }, "Upload…");
@@ -197,6 +244,48 @@
     } else row.append(input);
     if (f.hint) row.append(h("small", {}, f.hint));
     return row;
+  }
+
+  // Formatting buttons and image upload for Markdown text areas (blog posts, life page).
+  function mdTools(ta, f) {
+    const put = (fn) => (e) => {
+      e.preventDefault();
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      const [text, mode] = fn(ta.value.slice(s, end), s);
+      ta.setRangeText(text, s, end, mode || "end");
+      ta.dispatchEvent(new Event("input")); ta.focus();
+    };
+    const lineStart = (s) => (s === 0 || ta.value[s - 1] === "\n" ? "" : "\n");
+    const b = (label, title, fn) => h("button", { type: "button", class: "small", title, "aria-label": title, onclick: put(fn) }, label);
+    const picker = h("input", { type: "file", accept: "image/*", hidden: true });
+    const note = h("small", {});
+    const imgBtn = h("button", { type: "button", class: "small", onclick: () => picker.click() }, "🖼 Image…");
+    picker.onchange = async () => {
+      const file = picker.files[0]; picker.value = "";
+      if (!file) return;
+      imgBtn.disabled = true; note.textContent = "Uploading " + file.name + "…";
+      try {
+        const path = await upload(file, { dir: f.dir || "home/img/posts/", max: 1600 });
+        const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+        const s = ta.selectionStart;
+        ta.setRangeText(`${lineStart(s)}![${alt}](${path})\n`, s, ta.selectionEnd, "end");
+        ta.dispatchEvent(new Event("input")); ta.focus();
+        note.textContent = "Inserted. The text in [ ] is shown as the caption: edit it or empty it.";
+      } catch (e) { note.textContent = "⚠ " + e.message; }
+      imgBtn.disabled = false;
+    };
+    return h("div", { class: "mdtools" },
+      h("div", { class: "mdbar" },
+        b("B", "Bold", (sel) => [`**${sel || "bold text"}**`, sel ? "end" : "select"]),
+        b("I", "Italic", (sel) => [`*${sel || "italic text"}*`, sel ? "end" : "select"]),
+        b("Link", "Link", (sel) => [`[${sel || "link text"}](https://)`, "end"]),
+        b("H", "Heading", (sel, s) => [`${lineStart(s)}## ${sel || "Heading"}\n`]),
+        b("• List", "Bulleted list", (sel, s) => [lineStart(s) + (sel || "item").split("\n").map((l) => "- " + l).join("\n") + "\n"]),
+        b("“ Quote", "Quote", (sel, s) => [lineStart(s) + (sel || "quote").split("\n").map((l) => "> " + l).join("\n") + "\n"]),
+        imgBtn, picker),
+      note,
+      h("details", { class: "mdhelp" }, h("summary", {}, "Formatting help"),
+        h("p", {}, "Blank line = new paragraph. **bold**, *italic*, [link text](https://…), ## Heading, - list item, 1. numbered, > quote, `code`, --- line. An image on its own line, ![caption](path), shows full width with its caption.")));
   }
 
   function listField(obj, f) {
@@ -253,7 +342,11 @@
 
   function renderTabs() {
     $("tabs").replaceChildren(...TABS.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(t.id === tab),
-      onclick: () => { tab = t.id; renderTabs(); renderEditor(); } }, t.label)));
+      onclick: () => {
+        const was = (TABS.find((x) => x.id === tab) || {}).preview || "/index.html";
+        tab = t.id; renderTabs(); renderEditor();
+        if ((t.preview || "/index.html") !== was) refreshPreview();
+      } }, t.label)));
   }
   function renderEditor() {
     const t = TABS.find((x) => x.id === tab);
@@ -298,9 +391,15 @@
     window.__SITE_PREVIEW = data;
     const fr = $("preview");
     try { previewY = fr.contentWindow.scrollY || 0; } catch (e) {}
-    if (!fr.src) fr.src = "/index.html?preview"; else safe(() => fr.contentWindow.location.reload());
+    // Each tab previews its own page: the Blog tab shows blog.html, and so on.
+    const page = (TABS.find((x) => x.id === tab) || {}).preview || "/index.html";
+    if (fr.dataset.page !== page) {
+      const [path, hash] = page.split("#");
+      fr.dataset.page = page; previewY = 0;
+      fr.src = path + "?preview" + (hash ? "#" + hash : "");
+    } else safe(() => fr.contentWindow.location.reload());
   }
-  $("preview").addEventListener("load", () => safe(() => $("preview").contentWindow.scrollTo(0, previewY)));
+  $("preview").addEventListener("load", () => safe(() => previewY && $("preview").contentWindow.scrollTo(0, previewY)));
   $("previewBtn").onclick = () => {
     const off = $("app").classList.toggle("nopreview");
     $("previewBtn").textContent = off ? "Preview" : "Hide preview";
@@ -346,7 +445,7 @@
   }
   function changedSections() {
     const before = safe(() => JSON.parse(saved)) || {};
-    const names = { profile: "profile", news: "news", publications: "publications", activities: "activities", cv: "CV", photos: "photos" };
+    const names = { profile: "profile", news: "news", publications: "publications", activities: "activities", cv: "CV", photos: "photos", posts: "blog posts", blog: "blog", life: "life page" };
     const list = Object.keys({ ...before, ...data }).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(data[k])).map((k) => names[k] || k);
     return [...new Set(list)];
   }
