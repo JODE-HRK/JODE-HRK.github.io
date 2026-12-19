@@ -4,7 +4,7 @@
     "nameVariants": [
       "Rongkuan He"
     ],
-    "title": "Ph.D. Candidate",
+    "title": "PhD Student in Cybersecurity",
     "affiliation": "Department of Electrical Engineering (ESAT), KU Leuven",
     "location": "Leuven, Belgium ",
     "photo": "/home/img/2026-12-17-zuec-rk.jpg",
@@ -36,9 +36,10 @@
       }
     ],
     "bio": [
-      "I am an Industrial Ph.D. candidate at\n<a href=\"https://www.kuleuven.be/\">KU Leuven</a>\n(<a href=\"https://www.esat.kuleuven.be/cosic/\">ESAT-COSIC</a>),\nin collaboration with Huawei Trusted Technology Lab,\nunder the supervision of <a href=\"https://www.kuleuven.be/wieiswie/en/person/00003308\">Prof. Bart Preneel</a>\nand Dr. Yong Li.",
+      "I am an Industrial PhD student in Cybersecurity at\n<a href=\"https://www.kuleuven.be/\">KU Leuven</a>\n(<a href=\"https://www.esat.kuleuven.be/cosic/\">COSIC, ESAT</a>),\nin collaboration with the Huawei Heisenberg Research Center (Düsseldorf),\nunder the supervision of <a href=\"https://www.kuleuven.be/wieiswie/en/person/00003308\">Prof. Bart Preneel</a>.",
       "My research interests lie in <b>LLM inference security</b>,\n<b>large-scale device authentication</b>,\n<b>secure network protocols</b>, and <b>applied cryptography</b>,\nwith a particular focus on <b>securing hyperscale AI infrastructure</b>.",
-      "Previously, I obtained my Master's degree from\n<a href=\"https://www.kth.se/en\">KTH Royal Institute of Technology</a>.",
+      "My current research focuses on cryptographic protocols and AI infrastructure security.\nI designed traditional and post-quantum <b>0-RTT authenticated key exchange protocols integrated into SPDM</b>,\ntogether with a unified hardware root-of-trust framework for heterogeneous AI accelerators (ESORICS 2026).\nI am now developing a <b>hierarchical remote attestation framework</b> for large-scale AI clusters,\nfocusing on scalable trust verification, continuous integrity monitoring and incremental recovery,\nand investigating <b>DPU-assisted security offloading</b> and hardware cryptographic acceleration\nto reduce the performance overhead of securing AI infrastructure.",
+      "Previously, I obtained my Master's degree in Communication Systems from\n<a href=\"https://www.kth.se/en\">KTH Royal Institute of Technology</a>.",
       "I am broadly interested in building secure, trustworthy,\nand scalable computing systems."
     ],
     "interests": [
@@ -63,8 +64,8 @@
   "publications": [
     {
       "title": "0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters",
-      "authors": "Li Duan*, Rongkuan He*, Yong Li & Bart Preneel ",
-      "venue": "European Symposium on Research in Computer Security",
+      "authors": "Li Duan, Rongkuan He, Yong Li, Bart Preneel",
+      "venue": "European Symposium on Research in Computer Security (ESORICS 2026), Springer LNCS, pp. 44–62",
       "year": 2026,
       "type": "conference",
       "links": {
@@ -72,31 +73,104 @@
       },
       "bibtex": "@inproceedings{duan20260,\n  title={0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters},\n  author={Duan, Li and He, Rongkuan and Li, Yong and Preneel, Bart},\n  booktitle={European Symposium on Research in Computer Security},\n  pages={44--62},\n  year={2026},\n  organization={Springer}\n}",
       "selected": true
+    },
+    {
+      "title": "Autonomous Transport System Interoperability: Concepts, Technology and Research Prospects",
+      "authors": "Zhengxing Lan, Rongkuan He, Haiyang Yu, Yilong Ren",
+      "venue": "Conference on Transportation and Energy Integration Technologies (C-TEIT 2025), Springer LNEE, pp. 495–507",
+      "year": 2026,
+      "type": "conference"
+    },
+    {
+      "title": "Cryptographic Puzzle-Based Defence Mechanism for DDoS Attacks in the QUIC Protocol",
+      "authors": "Rongkuan He",
+      "venue": "Master's thesis, KTH Royal Institute of Technology",
+      "year": 2024,
+      "type": "thesis"
+    },
+    {
+      "title": "Cryptocurrency and the Herd Behavior",
+      "authors": "Wang Zhuocheng, Zhiwei Huang, Rongkuan He, Yixin Feng",
+      "venue": "Applied Mathematics, Modeling and Computer Simulation, IOS Press",
+      "year": 2022,
+      "type": "conference"
     }
   ],
-  "publicationsFootnote": "* denotes equal contribution.",
+  "publicationsFootnote": "ESORICS 2026: authors are listed alphabetically by surname; Rongkuan He is a major contributor to this work.",
   "activities": [],
   "cv": {
     "education": [
       {
-        "period": "2025 – present",
-        "title": "Ph.D. in Electrical Engineering",
-        "detail": "Advisor: Prof. Bart Preneel & Dr. Yong Li",
-        "place": "COSIC, ESAT, KU Leuven"
+        "period": "Jul 2025 – present",
+        "title": "PhD in Cybersecurity",
+        "place": "COSIC, ESAT, KU Leuven, Belgium",
+        "detail": "Supervisor: Prof. Bart Preneel · Industrial PhD in collaboration with Huawei · Expected graduation: Jul 2028"
       },
       {
-        "period": "2022 – 2024",
-        "title": "M.S. in Communication Systems",
-        "place": "KTH Royal Institute of Technology"
+        "period": "Aug 2022 – Oct 2024",
+        "title": "MSc in Communication Systems",
+        "place": "KTH Royal Institute of Technology, Stockholm, Sweden"
       },
       {
-        "period": "2018 – 2022",
-        "title": "B.S. in Computer Science",
-        "place": "Hunan Normal University"
+        "period": "Sep 2018 – Jun 2022",
+        "title": "BSc in Computer Science and Technology",
+        "place": "Hunan Normal University, Changsha, China"
       }
     ],
-    "experience": [],
-    "awards": [],
+    "experience": [
+      {
+        "period": "Aug 2025 – present",
+        "title": "Industrial PhD Student",
+        "place": "Huawei Technologies Düsseldorf GmbH, Heisenberg Research Center, European Research Institute",
+        "detail": "Joint research with KU Leuven on cryptographic protocols and scalable security architectures for heterogeneous AI infrastructure."
+      },
+      {
+        "period": "Apr 2021 – Oct 2021",
+        "title": "Cloud Infrastructure Testing Intern",
+        "place": "Tencent Technology (Shenzhen) Co., Ltd",
+        "detail": "Enhanced load-testing tools with buffering to reduce MySQL connection overhead and token-bucket rate limiting to stabilize the generated workload; automated hardware performance benchmarking and comparative report generation."
+      },
+      {
+        "period": "Jan 2021 – Apr 2021",
+        "title": "Research and Development Intern",
+        "place": "Hunan Fan Lian Xin An Information Technology Co., Ltd",
+        "detail": "Reproduced research methods for static program analysis using SVF and implemented algorithmic optimizations."
+      }
+    ],
+    "awards": [
+      {
+        "period": "2021",
+        "title": "Top 10 Team",
+        "place": "Huawei Cup Artificial Intelligence Application Innovation Competition"
+      },
+      {
+        "period": "2019",
+        "title": "Gold Medal",
+        "place": "Hunan Provincial Collegiate Programming Contest (ACM)"
+      },
+      {
+        "period": "2019",
+        "title": "Champion",
+        "place": "Fourth Industrial Revolution Hackathon, Beijing"
+      },
+      {
+        "period": "2019",
+        "title": "Bronze Medal",
+        "place": "ICPC Invitational Contest, Northwestern Polytechnical University"
+      },
+      {
+        "period": "2019",
+        "title": "Bronze Medal",
+        "place": "CCPC “Unmanned Boat Cup” Invitational Contest, Xiangtan University"
+      }
+    ],
+    "patents": [
+      {
+        "period": "",
+        "title": "An NFT Image Generation Method Based on Painting Style Migration Technology",
+        "detail": "Patent application publication: CN116309007A"
+      }
+    ],
     "skills": [
       "Python",
       "PyTorch",

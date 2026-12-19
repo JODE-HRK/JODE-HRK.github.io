@@ -144,6 +144,10 @@
       <h3>${esc(g.heading)}</h3>
       <ul>${g.items.map((it) => `<li><span class="date">${esc(it.date)}</span><span>${it.text}</span></li>`).join("")}</ul>
     </div>`).join("");
+  if (!(S.activities || []).length) {
+    $("activities").hidden = true;
+    document.querySelectorAll('a[href="#activities"]').forEach((a) => (a.hidden = true));
+  }
 
   /* ---------- CV ---------- */
   const cv = S.cv || {};
@@ -157,6 +161,7 @@
     block("Education", cv.education) +
     block("Experience", cv.experience) +
     block("Honors & Awards", cv.awards) +
+    block("Patents", cv.patents) +
     (cv.skills && cv.skills.length ? `<div class="cv-block"><h3>Skills</h3><ul class="chips">${cv.skills.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : "");
   const cvLink = (p.links || []).find((l) => /cv/i.test(l.label));
   if (cvLink) $("cvDownload").href = cvLink.url;

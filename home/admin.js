@@ -124,6 +124,7 @@
       { k: "cv.education", l: "Education", t: "list", item: "entry", fields: cvFields },
       { k: "cv.experience", l: "Experience", t: "list", item: "entry", fields: cvFields },
       { k: "cv.awards", l: "Honors & awards", t: "list", item: "award", fields: cvFields },
+      { k: "cv.patents", l: "Patents", t: "list", item: "patent", fields: cvFields },
       { k: "cv.skills", l: "Skills", t: "csv", hint: "Separate with commas." }
     ] },
     { id: "photos", label: "Photos", fields: [
