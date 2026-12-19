@@ -72,7 +72,8 @@
         "slides": "/files/2026-12-17-90x3-0-rtt-integrated-in-spdm-for-large-scale-ai-super-clusters---revised1.pptx"
       },
       "bibtex": "@inproceedings{duan20260,\n  title={0-RTT Integrated in SPDM for Large-Scale AI Super-Clusters},\n  author={Duan, Li and He, Rongkuan and Li, Yong and Preneel, Bart},\n  booktitle={European Symposium on Research in Computer Security},\n  pages={44--62},\n  year={2026},\n  organization={Springer}\n}",
-      "selected": true
+      "selected": true,
+      "note": "ESORICS 2026: authors are listed alphabetically by surname; Rongkuan He is a major contributor to this work."
     },
     {
       "title": "Autonomous Transport System Interoperability: Concepts, Technology and Research Prospects",
@@ -96,7 +97,6 @@
       "type": "conference"
     }
   ],
-  "publicationsFootnote": "ESORICS 2026: authors are listed alphabetically by surname; Rongkuan He is a major contributor to this work.",
   "activities": [],
   "cv": {
     "education": [
